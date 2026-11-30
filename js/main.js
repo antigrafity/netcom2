@@ -226,8 +226,6 @@
       ctrl.querySelectorAll(".hs-dot").forEach((d, k) => d.setAttribute("aria-current", k === i ? "true" : "false"));
       ctrl.querySelector("[data-hs-prev]").disabled = i === 0;
       ctrl.querySelector("[data-hs-next]").disabled = i === panels.length - 1;
-      ctrl.querySelector(".hs-count").textContent = "SHEET " + String(i + 1).padStart(2, "0") + " / " + String(panels.length).padStart(2, "0");
-      ctrl.querySelector(".hs-name").textContent = labelOf(panels[i], i);
       panels.forEach((p, k) => p.classList.toggle("is-active", k === i));
       document.dispatchEvent(new CustomEvent("hs:go", { detail: { i: i, n: panels.length } }));
       if (instant) { void track.offsetWidth; track.classList.remove("hs-instant"); }
@@ -302,7 +300,6 @@
       ctrl.className = "hs-ctrl";
       ctrl.setAttribute("aria-label", "Page sections");
       ctrl.innerHTML =
-        '<div class="hs-read"><span class="hs-count"></span><span class="hs-name"></span></div>' +
         '<div class="hs-dots">' + panels.map((p, i) => '<button type="button" class="hs-dot" data-hs-go="' + i + '" aria-label="' + labelOf(p, i).replace(/"/g, "&quot;") + '"></button>').join("") + '</div>' +
         '<div class="hs-arrows">' +
           '<button type="button" data-hs-prev aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
@@ -501,25 +498,6 @@
     window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => { size(); if (still) { drawGrid(); traces.forEach(drawTrace); } }, 150); });
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
     document.addEventListener("hs:go", (e) => { shiftTo = e.detail.i * 90; });
-  })();
-
-  /* ---------- Drawing-sheet readout in the header (wide screens) ---------- */
-  (function () {
-    const nav = document.querySelector(".nav__inner");
-    if (!nav) return;
-    const box = document.createElement("div");
-    box.className = "hud-strip";
-    box.setAttribute("aria-hidden", "true");
-    const page = (location.pathname.split("/").pop() || "index.html").replace(".html", "").toUpperCase();
-    box.innerHTML = '<span><i></i>NSN // ' + page.replace(/[^A-Z-]/g, "") + '</span><span>06°12′S 106°49′E</span><span class="hud-clock">--:--:-- WIB</span>';
-    nav.appendChild(box);
-    const clk = box.querySelector(".hud-clock");
-    const tick = () => {
-      const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 420) * 60000);
-      clk.textContent = [t.getHours(), t.getMinutes(), t.getSeconds()].map((v) => String(v).padStart(2, "0")).join(":") + " WIB";
-    };
-    tick();
-    setInterval(tick, 1000);
   })();
 
   /* ---------- Glowing ring pointer (mouse only) ---------- */

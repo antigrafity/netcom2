@@ -1659,3 +1659,4 @@ body > .scroll-progress { position: fixed; z-index: 1100; }
   .hero__inner--center .hero__sub, .page-hero .container > p { font-size: .9rem; }
   .bp-phases--flow { margin: 0 16px; }
 }
+.hs-ctrl { justify-content: flex-end !important; }
