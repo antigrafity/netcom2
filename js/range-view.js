@@ -109,7 +109,7 @@
       return '<a class="rsum" href="solutions.html#g-' + g.key + '">' +
         '<span class="rsum__title">' + txt(g.title) + '</span>' +
         '<span class="rsum__note">' + txt(g.note) + '</span>' +
-        '<span class="rsum__count">' + rows.length + ' items &rarr;</span></a>';
+        '<span class="rsum__count" aria-hidden="true">&rarr;</span></a>';
     }).join('');
   }
 
