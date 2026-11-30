@@ -1315,3 +1315,86 @@ html.hs-on, html.hs-on body { height: 100%; overflow: hidden; }
 .hs-arrows [data-hs-next] svg { transform: rotate(90deg); }
 .hs-dot:focus-visible, .hs-arrows button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .hs-track { transition: none; } }
+
+/* ============================================================
+   Dark theme (no white surfaces). Blue leads, red marks details.
+   Text tokens become light; dark surfaces use the --bg-* tokens.
+   ============================================================ */
+:root {
+  --bg-0: #050b1a; --bg-1: #081329; --bg-2: #0c1a36; --bg-3: #112347;
+  --hot: #ff4438;
+  --canvas: var(--bg-0); --wash: var(--bg-2);
+  --rule: rgba(150, 178, 230, .16);
+  --slate-50: var(--bg-1); --slate-100: var(--bg-2);
+  --slate-200: rgba(150, 178, 230, .16); --slate-300: rgba(150, 178, 230, .3);
+  --slate-400: #7d90b2; --slate-500: #93a5c4; --slate-600: #a9b8d2; --slate-700: #c7d2e6;
+  --ink: #dbe4f3; --navy: #f1f5fc;
+  --bp: #5d97ff;
+  --navy-800: var(--bg-1); --navy-900: var(--bg-0); --navy-700: var(--bg-3);
+  color-scheme: dark;
+}
+html, body { background: var(--bg-0); color: var(--ink); }
+
+/* surfaces that were white */
+.card, .sol-card, .job, .case, .partner, .tst, .info-card, .svc-card, .subsvc, .subsvc-card, .projcard,
+.svc-search input, .svc-filter, .projfilter button, .field input, .field select, .field textarea {
+  background: var(--bg-2); color: var(--ink); border-color: var(--rule);
+}
+.field input::placeholder, .field textarea::placeholder, .svc-search input::placeholder { color: var(--slate-400); }
+.field select option { background: var(--bg-2); color: var(--ink); }
+.tl-step .dot { background: var(--bg-1); }
+.who-panel { background: var(--bg-2) !important; border-color: var(--rule) !important; border-left-color: var(--hot) !important; }
+.bg-slate { background: var(--bg-1); }
+.bg-navy { background: var(--bg-2); }
+.section { background-color: transparent; }
+
+/* places where the blue tokens are backgrounds, not text */
+.hero--bp, .hs-panel:first-child { background-color: var(--bg-1); }
+.bp-phases { background: var(--bg-2); border-top-color: var(--rule); }
+.page-hero { background: var(--bg-1); }
+.footer { background: var(--bg-1); border-top: 1px solid var(--rule); }
+.btn--navy, .sol-card--cta, .sdrawer__card { background: var(--bg-3); color: #fff; }
+.card__ico, .why__ico, .info-card .info-ico { background: rgba(93, 151, 255, .14); color: var(--bp); }
+.card__thumb, .subsvc-card__tile, .media-frame, .projcard__img, .rrow__img { background: var(--bg-3); border-color: var(--rule); }
+.hs-panel { background: var(--bg-0); }
+.hs-panel:has(> .bg-navy), .hs-panel:has(> .finalcta) { background: var(--bg-2); }
+.hs-panel:has(> .bg-slate) { background: var(--bg-1); }
+.btn--outline:hover { background: var(--bp); color: #050b1a; }
+.btn--wire:hover, .btn--ghost:hover, .finalcta .btn--outline:hover { background: #f1f5fc; color: var(--bg-0); }
+
+/* small red details */
+.eyebrow, .bp-label, .bp-tag, .sdrawer__eyebrow { color: var(--hot); border-color: var(--hot); }
+.bg-navy .eyebrow, .page-hero .eyebrow, .finalcta .eyebrow, .bp-label { color: var(--hot); }
+.hs-dot[aria-current="true"] { background: var(--hot); }
+.rgroup { border-top-color: var(--rule); }
+.rgroup::before { content: ""; display: block; width: 40px; height: 2px; background: var(--hot); grid-column: 1 / -1; margin: -38px 0 20px; }
+
+/* header: logo + menu button only */
+.nav, .nav.scrolled, .nav--solid { background: rgba(5, 11, 26, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.nav .logo--dark { opacity: 0 !important; }
+.nav .logo--white { opacity: 1 !important; }
+.nav__menu, .nav__toggle { display: none !important; }
+.nav__inner { justify-content: flex-start; gap: 22px; }
+.menubtn { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 12px; background: none; border: 1px solid var(--rule); color: #f1f5fc; font: inherit; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.menubtn:hover, .menubtn:focus-visible { border-color: var(--bp); background: rgba(93,151,255,.08); }
+.menubtn__bars { display: grid; gap: 4px; width: 20px; }
+.menubtn__bars i { display: block; height: 2px; background: currentColor; }
+.menubtn__bars i:nth-child(2) { width: 70%; background: var(--hot); }
+
+/* side panel in the dark */
+.sdrawer__panel { background: var(--bg-1); color: var(--ink); border-right: 1px solid var(--rule); }
+.sdrawer__x, .sdrawer__back, .sdrawer__row { color: #f1f5fc; }
+.sdrawer__row { border-bottom-color: var(--rule); }
+.sdrawer__row small { color: var(--slate-500); }
+.sdrawer__row:hover b, .sdrawer__row:focus-visible b, .sdrawer__row--all b, .sdrawer__row[aria-current="page"] b { color: var(--bp); }
+.sdrawer__card-tag { background: var(--hot); color: #fff; }
+.sdrawer__shade { background: rgba(0, 3, 12, .7); }
+.sdrawer__row--cta b { color: var(--hot); }
+.hs-ctrl { background: rgba(8, 19, 41, .92); border: 1px solid var(--rule); box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+.hs-count { color: var(--slate-600); }
+.hs-dot { background: rgba(150, 178, 230, .28); }
+/* readable body text on dark */
+.section-lead, .bg-navy .section-lead, .rgroup__label p, .rrow__sum, .rsum__note, .prose p { color: var(--slate-600); }
+.itemlist li, .prose ul.check li { color: var(--slate-700); }
+.projfilter button { color: var(--slate-700); }
+.projfilter button[aria-pressed="true"], .projfilter button:hover { background: var(--red); border-color: var(--red); color: #fff; }

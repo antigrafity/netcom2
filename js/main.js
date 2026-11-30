@@ -63,93 +63,127 @@
     });
   }
 
-  /* ---------- Solutions side panel ---------- */
+  /* ---------- Side menu: all pages, Solutions, categories, items ---------- */
   (function () {
-    const trigger = document.querySelector(".nav__item > .nav__link");
+    const inner = document.querySelector(".nav__inner");
+    const logoLink = document.querySelector(".nav__logo");
+    if (!inner || !logoLink) return;
+    const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const backIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const data = window.NC_RANGE || { items: [] };
+
+    // pages, read from the existing header links so each page keeps one source
+    const pages = [];
+    document.querySelectorAll(".nav__links > a, .nav__links > .nav__item > .nav__link").forEach((a) => {
+      pages.push({
+        title: a.childNodes[0] ? a.childNodes[0].textContent.trim() : a.textContent.trim(),
+        href: a.getAttribute("href"),
+        solutions: !!a.closest(".nav__item"),
+        current: a.classList.contains("active")
+      });
+    });
+    const cta = document.querySelector(".nav__cta");
+    if (cta) pages.push({ title: cta.textContent.trim(), href: cta.getAttribute("href"), cta: true, current: /contact\.html$/.test(location.pathname) });
     const cats = Array.from(document.querySelectorAll(".nav__cat-tab")).map((t) => ({
       key: t.dataset.cat,
       href: t.getAttribute("href"),
       title: (t.querySelector(".cat-title") || t).textContent.trim(),
       desc: (t.querySelector(".cat-desc") || {}).textContent || ""
     }));
-    if (!trigger || !cats.length) return;
-    const data = window.NC_RANGE || { items: [] };
-    const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const logo = document.querySelector(".nav__logo .logo--dark");
 
+    // menu button, left of the logo
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menubtn";
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<span class="menubtn__bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span>';
+    inner.insertBefore(btn, logoLink);
+
+    const logo = document.querySelector(".nav__logo .logo--white") || document.querySelector(".nav__logo img");
     const wrap = document.createElement("div");
     wrap.className = "sdrawer";
     wrap.setAttribute("aria-hidden", "true");
     wrap.innerHTML =
       '<div class="sdrawer__shade" data-close></div>' +
-      '<aside class="sdrawer__panel" role="dialog" aria-modal="true" aria-label="Solutions">' +
+      '<aside class="sdrawer__panel" role="dialog" aria-modal="true" aria-label="Menu">' +
         '<div class="sdrawer__head">' +
           (logo ? '<img src="' + esc(logo.getAttribute("src")) + '" alt="" class="sdrawer__logo" />' : '<span></span>') +
           '<button type="button" class="sdrawer__x" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg></button>' +
         '</div>' +
         '<div class="sdrawer__views">' +
-          '<div class="sdrawer__view sdrawer__view--root">' +
-            '<p class="sdrawer__eyebrow">Solutions</p>' +
-            '<ul class="sdrawer__list">' +
-              cats.map((c) => '<li><button type="button" class="sdrawer__row" data-open="' + esc(c.key) + '"><span><b>' + esc(c.title) + '</b><small>' + esc(c.desc) + '</small></span>' + chev + '</button></li>').join("") +
-              '<li><a class="sdrawer__row sdrawer__row--all" href="solutions.html"><span><b>All solutions</b></span>' + chev + '</a></li>' +
-            '</ul>' +
-            '<a class="sdrawer__card" href="contact.html"><span class="sdrawer__card-tag">Talk to us</span><span class="sdrawer__card-title">Not sure which solution fits?</span><span class="sdrawer__card-more">Discuss your requirements ' + chev + '</span></a>' +
-          '</div>' +
+          '<div class="sdrawer__view sdrawer__view--root"></div>' +
           '<div class="sdrawer__view sdrawer__view--sub"></div>' +
         '</div>' +
       '</aside>';
     document.body.appendChild(wrap);
+    const root = wrap.querySelector(".sdrawer__view--root");
     const sub = wrap.querySelector(".sdrawer__view--sub");
     const panel = wrap.querySelector(".sdrawer__panel");
 
-    const showCat = (key) => {
-      const c = cats.filter((x) => x.key === key)[0];
-      if (!c) return;
-      const items = (data.items || []).filter((it) => it.group === key);
-      sub.innerHTML =
-        '<button type="button" class="sdrawer__back" data-back>' + back + 'All categories</button>' +
-        '<p class="sdrawer__eyebrow">' + esc(c.title) + '</p>' +
-        '<ul class="sdrawer__list">' +
-          items.map((it) => '<li><a class="sdrawer__row" href="item.html?key=' + encodeURIComponent(it.key) + '"><span><b>' + esc(it.title) + '</b><small>' + esc(it.summary) + '</small></span>' + chev + '</a></li>').join("") +
-          '<li><a class="sdrawer__row sdrawer__row--all" href="' + esc(c.href) + '"><span><b>View the whole category</b></span>' + chev + '</a></li>' +
-        '</ul>';
+    const row = (o) => o.button
+      ? '<li><button type="button" class="sdrawer__row" data-go="' + esc(o.go) + '"><span><b>' + esc(o.title) + '</b>' + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span>' + chev + '</button></li>'
+      : '<li><a class="sdrawer__row' + (o.cls ? " " + o.cls : "") + '" href="' + esc(o.href) + '"' + (o.current ? ' aria-current="page"' : "") + '><span><b>' + esc(o.title) + '</b>' + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span>' + chev + '</a></li>';
+
+    root.innerHTML =
+      '<p class="sdrawer__eyebrow">Menu</p><ul class="sdrawer__list">' +
+      pages.map((pg) => pg.solutions && cats.length
+        ? row({ button: true, go: "cats", title: pg.title })
+        : row({ href: pg.href, title: pg.title, current: pg.current, cls: pg.cta ? "sdrawer__row--cta" : "" })).join("") +
+      '</ul>';
+
+    const render = (view) => {
+      if (view === "cats") {
+        sub.innerHTML =
+          '<button type="button" class="sdrawer__back" data-go="root">' + backIco + 'Menu</button>' +
+          '<p class="sdrawer__eyebrow">Solutions</p><ul class="sdrawer__list">' +
+          cats.map((c) => row({ button: true, go: "cat:" + c.key, title: c.title, desc: c.desc })).join("") +
+          row({ href: "solutions.html", title: "All solutions", cls: "sdrawer__row--all" }) +
+          '</ul>' +
+          '<a class="sdrawer__card" href="contact.html"><span class="sdrawer__card-tag">Talk to us</span><span class="sdrawer__card-title">Not sure which solution fits?</span><span class="sdrawer__card-more">Discuss your requirements ' + chev + '</span></a>';
+      } else {
+        const c = cats.filter((x) => "cat:" + x.key === view)[0];
+        if (!c) return;
+        const items = (data.items || []).filter((it) => it.group === c.key);
+        sub.innerHTML =
+          '<button type="button" class="sdrawer__back" data-go="cats">' + backIco + 'Solutions</button>' +
+          '<p class="sdrawer__eyebrow">' + esc(c.title) + '</p><ul class="sdrawer__list">' +
+          items.map((it) => row({ href: "item.html?key=" + encodeURIComponent(it.key), title: it.title, desc: it.summary })).join("") +
+          row({ href: c.href, title: "View the whole category", cls: "sdrawer__row--all" }) +
+          '</ul>';
+      }
+      sub.scrollTop = 0;
       wrap.classList.add("is-sub");
-      const f = sub.querySelector("[data-back]");
+      const f = sub.querySelector(".sdrawer__back");
       if (f) f.focus();
     };
+
     let lastFocus = null;
     const setOpen = (open) => {
       wrap.classList.toggle("open", open);
       wrap.setAttribute("aria-hidden", open ? "false" : "true");
-      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
       document.documentElement.classList.toggle("sdrawer-lock", open);
       if (open) {
         lastFocus = document.activeElement;
         wrap.classList.remove("is-sub");
-        setTimeout(() => { const f = panel.querySelector(".sdrawer__row"); if (f) f.focus(); }, 60);
+        setTimeout(() => { const f = root.querySelector(".sdrawer__row"); if (f) f.focus(); }, 60);
       } else if (lastFocus && lastFocus.focus) {
         lastFocus.focus();
       }
     };
-
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const m = document.querySelector(".nav__menu.open");
-      if (m && toggle) toggle.click();
-      setOpen(true);
-    });
+    btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(true); });
     wrap.addEventListener("click", (e) => {
-      const t = e.target.closest("[data-close],[data-open],[data-back]");
+      const t = e.target.closest("[data-close],[data-go]");
       if (!t) return;
-      if (t.hasAttribute("data-close")) setOpen(false);
-      else if (t.hasAttribute("data-open")) showCat(t.getAttribute("data-open"));
-      else { wrap.classList.remove("is-sub"); const f = panel.querySelector('[data-open]'); if (f) f.focus(); }
+      if (t.hasAttribute("data-close")) return setOpen(false);
+      const go = t.getAttribute("data-go");
+      if (go === "root") {
+        wrap.classList.remove("is-sub");
+        const f = root.querySelector('[data-go="cats"]');
+        if (f) f.focus();
+      } else render(go);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && wrap.classList.contains("open")) setOpen(false);
