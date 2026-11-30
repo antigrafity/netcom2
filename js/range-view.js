@@ -63,7 +63,7 @@
     var g = it && groupsByKey[it.group];
     if (!it) {
       box.innerHTML = '<section class="section"><div class="container"><h2 class="section-title">Item not found</h2>' +
-        '<p class="section-lead">It may have been renamed or removed. <a href="solutions.html">See all products and services</a>.</p></div></section>';
+        '<p class="section-lead">It may have been renamed or removed. <a href="solutions.html">See all solutions</a>.</p></div></section>';
       return;
     }
     if (it.page) { location.replace(it.page); return; }
@@ -89,7 +89,7 @@
         '<aside class="itemgrid__side">' +
           (it.img ? '<img src="' + txt(it.img) + '" alt="" class="itemgrid__img" />' : '') +
           (specs ? '<table class="spec-table"><caption>Specification</caption>' + specs + '</table>' : '') +
-          '<a href="contact.html" class="btn btn--primary btn--lg itemgrid__cta">Request a Quote</a>' +
+          '<a href="contact.html" class="btn btn--primary btn--lg itemgrid__cta">Discuss Your Requirements</a>' +
         '</aside>' +
       '</div></section>' +
       (sib.length ? '<section class="section bg-slate"><div class="container"><span class="eyebrow">Same section</span>' +

@@ -1226,3 +1226,10 @@ input, select, textarea { border-radius: 0 !important; }
   .rsums { grid-template-columns: 1fr; }
   .rsum { border-right: 0; min-height: 0; }
 }
+
+/* Six-stage delivery timeline */
+.timeline--6 .timeline__row { grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.timeline--6 .tl-step h4 { font-size: 1.05rem; }
+.timeline--6 .tl-step p { font-size: .84rem; padding: 0 2px; }
+@media (max-width: 1100px) { .timeline--6 .timeline__row { grid-template-columns: repeat(3, 1fr); gap: 36px 18px; } .timeline--6::before, .timeline--6 .timeline__progress { display: none; } }
+@media (max-width: 640px) { .timeline--6 .timeline__row { grid-template-columns: 1fr; } }
