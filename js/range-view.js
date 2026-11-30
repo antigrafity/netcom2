@@ -119,7 +119,7 @@
     var tabsHtml = R.groups.map(function (g, i) {
       return '<button type="button" role="tab" class="xplor__tab" id="xt-' + g.key + '" aria-controls="xp-' + g.key + '"' +
         ' aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' +
-        '<span class="xplor__code">' + txt(g.key.toUpperCase().slice(0, 4)) + '</span>' + txt(g.title) + '</button>';
+        '<span class="xplor__label">' + txt(g.title) + '</span><span class="xplor__chev" aria-hidden="true">&rsaquo;</span></button>';
     }).join('');
     var panesHtml = R.groups.map(function (g, i) {
       var rows = inGroup(g.key);
@@ -134,10 +134,11 @@
         '<div class="xplor__foot"><span class="xplor__count"><em>' + rows.length + '</em> offerings</span>' +
         '<a class="btn btn--primary" href="solutions.html#g-' + g.key + '">View the whole category &rarr;</a></div></div>';
     }).join('');
-    xp.innerHTML = '<div class="xplor__tabs" role="tablist" aria-label="Solution categories">' + tabsHtml + '</div>' +
+    xp.innerHTML = '<div class="xplor__side"><p class="xplor__hint">Select a category</p>' +
+      '<div class="xplor__tabs" role="tablist" aria-label="Solution categories">' + tabsHtml + '</div></div>' +
       '<div class="xplor__panes">' + panesHtml + '</div>';
     var tabs = [].slice.call(xp.querySelectorAll('.xplor__tab'));
-    var pick = function (t, focus) {
+    var selectTab = function (t, focus) {
       tabs.forEach(function (b) {
         var on = b === t;
         b.setAttribute('aria-selected', on);
@@ -147,14 +148,13 @@
       if (focus) t.focus();
     };
     tabs.forEach(function (b, i) {
-      b.addEventListener('click', function () { pick(b); });
-      b.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover)').matches) pick(b); });
+      b.addEventListener('click', function () { selectTab(b); });
       b.addEventListener('keydown', function (e) {
         var k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
         if (!k) return;
         e.preventDefault();
         e.stopPropagation();
-        pick(tabs[(i + k + tabs.length) % tabs.length], true);
+        selectTab(tabs[(i + k + tabs.length) % tabs.length], true);
       });
     });
   }
