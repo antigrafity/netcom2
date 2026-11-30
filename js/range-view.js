@@ -23,7 +23,7 @@
       var rows = inGroup(g.key);
       if (!rows.length) return;
       html += '<section class="rgroup" id="g-' + g.key + '" data-group="' + g.key + '">' +
-        '<div class="rgroup__label"><span class="rgroup__no">SEC ' + String(gi + 1).padStart(2, '0') + '</span>' +
+        '<div class="rgroup__label">' +
         '<h3>' + txt(g.title) + '</h3><p>' + txt(g.note) + '</p></div><div class="rgroup__rows">';
       rows.forEach(function (it) {
         html += '<a class="rrow" href="' + hrefFor(it) + '">' +
@@ -107,7 +107,6 @@
     sum.innerHTML = R.groups.map(function (g, i) {
       var rows = inGroup(g.key);
       return '<a class="rsum" href="solutions.html#g-' + g.key + '">' +
-        '<span class="rsum__no">SEC ' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="rsum__title">' + txt(g.title) + '</span>' +
         '<span class="rsum__note">' + txt(g.note) + '</span>' +
         '<span class="rsum__count">' + rows.length + ' items &rarr;</span></a>';
