@@ -176,7 +176,7 @@
     btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(true); });
     wrap.addEventListener("click", (e) => {
       const t = e.target.closest("[data-close],[data-go]");
-      if (!t) return;
+      if (!t) { if (e.target.closest("a[href]")) setOpen(false); return; }
       if (t.hasAttribute("data-close")) return setOpen(false);
       const go = t.getAttribute("data-go");
       if (go === "root") {
@@ -190,12 +190,12 @@
     });
   })();
 
-  /* ---------- Home: sideways panels on laptop screens ---------- */
+  /* ---------- Sideways panels on laptop screens (all pages) ---------- */
   (function () {
     if (!document.body.hasAttribute("data-hscroll")) return;
     const mq = window.matchMedia("(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine)");
     const html = document.documentElement;
-    const nodes = Array.from(document.body.children).filter((el) => el.matches("section, footer"));
+    const nodes = Array.from(document.body.children).filter((el) => el.matches("section, footer, [data-hs-node]"));
     if (nodes.length < 2) return;
     let track = null, ctrl = null, panels = [], idx = 0, lock = false, acc = 0, accTimer = null;
 
@@ -205,6 +205,18 @@
     };
     const canScroll = (p, dir) => dir > 0 ? p.scrollTop + p.clientHeight < p.scrollHeight - 2 : p.scrollTop > 2;
 
+    const reach = (t, instant) => {
+      const k = panels.findIndex((p) => p.contains(t));
+      if (k < 0) return false;
+      go(k, instant);
+      const p = panels[k];
+      if (p.firstElementChild !== t) {
+        const top = parseFloat(getComputedStyle(html).getPropertyValue("--hs-top")) || 0;
+        const y = t.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - top - 16;
+        p.scrollTo({ top: Math.max(0, y), behavior: instant ? "auto" : "smooth" });
+      }
+      return true;
+    };
     const go = (i, instant) => {
       i = Math.max(0, Math.min(panels.length - 1, i));
       if (instant) track.classList.add("hs-instant");
@@ -250,14 +262,12 @@
       go(to);
     };
     const onHashLink = (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      if (!a || !track) return;
-      const id = a.getAttribute("href").slice(1);
+      const a = e.target.closest('a[href*="#"]');
+      if (!a || !track || a.pathname !== location.pathname || a.search !== location.search) return;
+      const id = decodeURIComponent(a.hash.slice(1));
       const t = id && document.getElementById(id);
-      const k = t ? panels.findIndex((p) => p.contains(t)) : -1;
-      if (k < 0) return;
+      if (!t || !reach(t)) return;
       e.preventDefault();
-      go(k);
     };
     const onFocus = (e) => {
       if (!track || !track.contains(e.target)) return;
@@ -311,10 +321,10 @@
       document.addEventListener("click", onHashLink);
       document.addEventListener("focusin", onFocus);
       window.addEventListener("resize", setTop);
+      go(0, true);
       const h = location.hash.slice(1);
       const t = h && document.getElementById(h);
-      const k = t ? panels.findIndex((p) => p.contains(t)) : -1;
-      go(k > 0 ? k : 0, true);
+      if (t) requestAnimationFrame(() => reach(t, true));
     };
     const teardown = () => {
       if (!track) return;
@@ -333,6 +343,45 @@
     const sync = () => (mq.matches ? build() : teardown());
     if (mq.addEventListener) mq.addEventListener("change", sync); else mq.addListener(sync);
     sync();
+  })();
+
+  /* ---------- Glowing ring pointer (mouse only) ---------- */
+  (function () {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!mq.matches) return;
+    const html = document.documentElement;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ring = document.createElement("div");
+    ring.className = "cur-ring";
+    ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = '<svg viewBox="0 0 48 48"><circle class="cur-o" cx="24" cy="24" r="21"/><circle class="cur-arc" cx="24" cy="24" r="21"/><circle class="cur-i" cx="24" cy="24" r="12"/></svg>';
+    const dot = document.createElement("div");
+    dot.className = "cur-dot";
+    dot.setAttribute("aria-hidden", "true");
+    document.body.append(ring, dot);
+    html.classList.add("cur-on");
+
+    let mx = -100, my = -100, rx = -100, ry = -100, raf = 0;
+    const loop = () => {
+      rx += (mx - rx) * (still ? 1 : 0.22);
+      ry += (my - ry) * (still ? 1 : 0.22);
+      ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+      raf = Math.abs(mx - rx) + Math.abs(my - ry) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+    const HOT = "a, button, [role='button'], label, select, summary, .hs-dot";
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = "translate3d(" + mx + "px," + my + "px,0)";
+      html.classList.add("cur-show");
+      const t = e.target.closest ? e.target : null;
+      html.classList.toggle("cur-hot", !!(t && t.closest(HOT)));
+      html.classList.toggle("cur-text", !!(t && t.closest("input, textarea, [contenteditable]")));
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener("pointerdown", () => html.classList.add("cur-down"));
+    document.addEventListener("pointerup", () => html.classList.remove("cur-down"));
+    document.documentElement.addEventListener("mouseleave", () => html.classList.remove("cur-show"));
   })();
 
   /* ---------- Reveal on scroll ---------- */

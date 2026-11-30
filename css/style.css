@@ -1398,3 +1398,26 @@ html, body { background: var(--bg-0); color: var(--ink); }
 .itemlist li, .prose ul.check li { color: var(--slate-700); }
 .projfilter button { color: var(--slate-700); }
 .projfilter button[aria-pressed="true"], .projfilter button:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+/* ===== Sideways panels on every page: cover-style first panel ===== */
+.hs-panel:first-child > .page-hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+
+/* ===== Glowing ring pointer (mouse only) ===== */
+html.cur-on, html.cur-on * { cursor: none !important; }
+html.cur-on.cur-text input, html.cur-on.cur-text textarea, html.cur-on.cur-text [contenteditable] { cursor: text !important; }
+.cur-ring, .cur-dot { position: fixed; left: 0; top: 0; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+html.cur-show .cur-ring, html.cur-show .cur-dot { opacity: 1; }
+html.cur-text .cur-ring, html.cur-text .cur-dot { opacity: 0; }
+.cur-ring { width: 0; height: 0; }
+.cur-ring svg { position: absolute; width: 46px; height: 46px; left: -23px; top: -23px; overflow: visible; transition: transform .25s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 3px #1a6dff) drop-shadow(0 0 8px rgba(26,109,255,.7)); }
+.cur-ring circle { fill: none; }
+.cur-o { stroke: #3d8bff; stroke-width: 1.4; opacity: .85; }
+.cur-arc { stroke: #e6f6ff; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 18 47.97; transform-origin: 24px 24px; animation: cur-spin 2.6s linear infinite; }
+.cur-i { stroke: rgba(235,242,255,.85); stroke-width: 1; }
+.cur-dot { width: 0; height: 0; }
+.cur-dot::before { content: ""; position: absolute; width: 6px; height: 6px; left: -3px; top: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px #4da3ff, 0 0 14px 4px rgba(26,109,255,.6); }
+html.cur-hot .cur-ring svg { transform: scale(1.45); }
+html.cur-hot .cur-i { opacity: 0; }
+html.cur-down .cur-ring svg { transform: scale(.8); }
+@keyframes cur-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cur-arc { animation: none; } }
