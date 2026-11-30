@@ -1183,8 +1183,9 @@ input, select, textarea { border-radius: 0 !important; }
 .rgroup__label p { color: #3b4a63; margin: 0; }
 .rgroup__rows { display: grid; gap: 0; border-top: 1px solid var(--rule); }
 .rgroup__rows--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 24px; }
-.rrow { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; padding: 18px 4px; border-bottom: 1px solid var(--rule); color: inherit; text-decoration: none; }
+.rrow { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; padding: 18px 4px; border-bottom: 1px solid var(--rule); color: inherit; text-decoration: none; }
 .rrow:hover { background: var(--wash); }
+.rrow:has(.rrow__img) { grid-template-columns: auto 1fr auto; }
 .rrow__img { width: 112px; aspect-ratio: 4 / 3; overflow: hidden; border: 1.5px solid var(--rule); background: var(--bp); }
 .rrow__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rrow__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

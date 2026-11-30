@@ -28,7 +28,7 @@
       rows.forEach(function (it) {
         html += '<a class="rrow" href="' + hrefFor(it) + '">' +
           (it.img ? '<span class="rrow__img"><img src="' + txt(it.img) + '" alt="" loading="lazy" /></span>' : '') +
-          '<span class="rrow__body"><span class="rrow__kind">' + txt(it.kind) + '</span>' +
+          '<span class="rrow__body">' +
           '<span class="rrow__title">' + txt(it.title) + '</span>' +
           '<span class="rrow__sum">' + txt(it.summary) + '</span></span>' +
           '<span class="rrow__go" aria-hidden="true">&rarr;</span></a>';
@@ -81,7 +81,7 @@
     var sib = inGroup(it.group).filter(function (x) { return x.key !== it.key; });
     box.innerHTML =
       '<section class="section"><div class="container itemgrid">' +
-        '<div class="itemgrid__main"><span class="bp-tag">' + txt(it.kind) + ' / ' + txt(g ? g.title : '') + '</span>' +
+        '<div class="itemgrid__main"><span class="bp-tag">' + txt(g ? g.title : '') + '</span>' +
           '<h2 class="section-title">Overview</h2><div class="prose"><p>' + txt(it.body || it.summary) + '</p></div>' +
           (it.includes ? '<h3 class="itemgrid__h">What you get</h3><ul class="itemlist">' + li(it.includes) + '</ul>' : '') +
           (it.fits ? '<h3 class="itemgrid__h">Good for</h3><ul class="itemlist itemlist--plain">' + li(it.fits) + '</ul>' : '') +
@@ -95,7 +95,7 @@
       (sib.length ? '<section class="section bg-slate"><div class="container"><span class="eyebrow">Same section</span>' +
         '<h2 class="section-title">Also in ' + txt(g.title) + '</h2><div class="rgroup__rows rgroup__rows--grid">' +
         sib.map(function (s) {
-          return '<a class="rrow" href="' + hrefFor(s) + '"><span class="rrow__body"><span class="rrow__kind">' + txt(s.kind) + '</span>' +
+          return '<a class="rrow" href="' + hrefFor(s) + '"><span class="rrow__body">' +
             '<span class="rrow__title">' + txt(s.title) + '</span><span class="rrow__sum">' + txt(s.summary) + '</span></span>' +
             '<span class="rrow__go" aria-hidden="true">&rarr;</span></a>';
         }).join('') + '</div></div></section>' : '');
