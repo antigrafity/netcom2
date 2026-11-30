@@ -27,7 +27,7 @@
         '<h3>' + txt(g.title) + '</h3><p>' + txt(g.note) + '</p></div><div class="rgroup__rows">';
       rows.forEach(function (it) {
         html += '<a class="rrow" href="' + hrefFor(it) + '">' +
-          (it.img ? '<span class="rrow__img"><img src="' + txt(it.img) + '" alt="" loading="lazy" /></span>' : '') +
+          (it.img ? '<span class="rrow__img"><img src="' + txt(it.imgThumb || it.img) + '" alt="" width="400" height="300" loading="lazy" decoding="async" /></span>' : '') +
           '<span class="rrow__body">' +
           '<span class="rrow__title">' + txt(it.title) + '</span>' +
           '<span class="rrow__sum">' + txt(it.summary) + '</span></span>' +
@@ -87,7 +87,7 @@
           (it.fits ? '<h3 class="itemgrid__h">Good for</h3><ul class="itemlist itemlist--plain">' + li(it.fits) + '</ul>' : '') +
         '</div>' +
         '<aside class="itemgrid__side">' +
-          (it.img ? '<img src="' + txt(it.img) + '" alt="" class="itemgrid__img" />' : '') +
+          (it.img ? '<img src="' + txt(it.img) + '" alt="' + txt(it.imgAlt || (it.title + ' technical illustration')) + '" class="itemgrid__img" width="1600" height="1200" loading="lazy" decoding="async" />' : '') +
           (specs ? '<table class="spec-table"><caption>Specification</caption>' + specs + '</table>' : '') +
           '<a href="contact.html" class="btn btn--primary btn--lg itemgrid__cta">Discuss Your Requirements</a>' +
         '</aside>' +
