@@ -128,7 +128,8 @@
         '<h3>' + txt(g.title) + '</h3><p class="xplor__note">' + txt(g.note) + '</p>' +
         (g.output ? '<p class="xplor__out"><b>Typical output</b>' + txt(g.output) + '</p>' : '') +
         '<ul class="xplor__items">' + rows.map(function (it) {
-          return '<li><a href="' + hrefFor(it) + '"><b>' + txt(it.title) + '</b><span>' + txt(it.summary) + '</span></a></li>';
+          return '<li><a href="' + hrefFor(it) + '"><b>' + txt(it.title) + '</b><span>' + txt(it.summary) + '</span>' +
+            '<em class="xplor__go">View details <i aria-hidden="true">&rarr;</i></em></a></li>';
         }).join('') + '</ul>' +
         '<div class="xplor__foot"><span class="xplor__count"><em>' + rows.length + '</em> offerings</span>' +
         '<a class="btn btn--primary" href="solutions.html#g-' + g.key + '">View the whole category &rarr;</a></div></div>';
