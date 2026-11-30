@@ -997,8 +997,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.14; letter-spa
    Blueprint styles
    ============================================================ */
 :root {
-  --bp: #0b3f8f; --bp-2: #0a3578; --bp-3: #082c64; --bp-line: rgba(255,255,255,.1); --bp-fine: rgba(255,255,255,.045);
-  --navy: #0b2a5c; --navy-700: #0b3f8f; --navy-800: #0a3578; --navy-900: #082c64; --navy-600: #1d55ad;
+  --bp: #08306e; --bp-2: #07295e; --bp-3: #06224f; --bp-line: rgba(255,255,255,.1); --bp-fine: rgba(255,255,255,.045);
+  --navy: #081f45; --navy-700: #08306e; --navy-800: #07295e; --navy-900: #06224f; --navy-600: #154289;
   --red: #e5322d; --red-bright: #c4231f; --red-soft: #ffe1df;
   --canvas: #ffffff; --ink: #0b1d3a; --rule: #c9d6ea; --wash: #eef3fb;
   --radius: 0px; --radius-lg: 0px; --radius-sm: 0px;

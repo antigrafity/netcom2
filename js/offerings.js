@@ -14,7 +14,6 @@
 
   window.NC_RANGE = {
     groups: [
-      { key: 'monitoring', title: 'Industrial Monitoring', note: 'Monitor the condition of facilities and machinery.', output: 'Equipment status and condition information.' },
       { key: 'automation', title: 'Automation & Control Systems', note: 'Measure process conditions and control approved equipment functions.', output: 'Instrumentation, control panels and operator displays.' },
       { key: 'infrastructure', title: 'Technology Infrastructure', note: 'Establish connectivity and computing environments.', output: 'Operational networks and integrated equipment racks.' },
       { key: 'integration', title: 'System Integration', note: 'Connect compatible machines, devices and technical systems.', output: 'Verified equipment interfaces and connected systems.' },
@@ -22,26 +21,6 @@
       { key: 'services', title: 'Technical Services', note: 'Inspect, maintain and troubleshoot installed systems.', output: 'Service records and corrective actions.' }
     ],
     items: [
-      /* ---------- Industrial Monitoring ---------- */
-      { key: 'plantwatch', group: 'monitoring', kind: SYS, title: 'PlantWatch', img: 'assets/svc-monitoring.jpg',
-        summary: 'Monitor facility conditions and equipment status.',
-        body: 'PlantWatch is a facility monitoring package that brings agreed equipment status and environmental readings into one operator view. Monitoring points are selected during the site survey, configured to the operating environment and tested before handover, so the team can see the condition of the facility without walking every area.',
-        includes: ['Monitoring points selected for the agreed equipment and areas', 'Sensors and signal connections suited to site conditions', 'Operator view of status and readings', 'Agreed alarm thresholds and notifications', 'Configuration records and handover documentation'],
-        fits: ['Facilities that rely on manual rounds to check equipment', 'Sites where environmental conditions affect operations', 'Operations that need one view across several areas'],
-        specs: [['Type', 'Engineered system'], ['Typical output', 'Configured monitoring points and operator view'], BASIS] },
-      { key: 'machinepulse', group: 'monitoring', kind: SYS, title: 'MachinePulse', img: 'assets/proj-monitoring.jpg',
-        summary: 'Track machine vibration, temperature and runtime to identify changes in condition.',
-        body: 'MachinePulse is an equipment condition monitoring package. Suitable vibration, temperature or runtime sensors are fitted to agreed machines, and their readings are compared against thresholds set with the maintenance team. Changes in condition become visible early, giving the team time to plan inspections and maintenance.',
-        includes: ['Review of machines and suitable measurement points', 'Vibration, temperature or runtime sensors as appropriate', 'Condition signals collected to a local or central view', 'Alarm thresholds agreed with the maintenance team', 'Installation and verification records'],
-        fits: ['Critical machines where unplanned stops are costly', 'Maintenance teams moving from fixed schedules to condition-based checks', 'Sites with equipment from several manufacturers'],
-        specs: [['Type', 'Engineered system'], ['Typical output', 'Agreed condition signals and alarm thresholds'], BASIS] },
-      { key: 'edgestation', group: 'monitoring', kind: SYS, title: 'EdgeStation', img: 'assets/svc-infrastructure.jpg',
-        summary: 'Collect signals from compatible machines and sensors at the operating site.',
-        body: 'EdgeStation is a local data collection enclosure installed close to the equipment. It gathers signals from compatible machines and field sensors, holds them locally and passes agreed data to monitoring or business systems. Each interface is documented so the setup can be maintained and extended.',
-        includes: ['Enclosure sized and rated for the installation location', 'Local acquisition for compatible equipment and field signals', 'Documented interfaces to upstream systems', 'Local data buffering where required', 'Configuration and interface records'],
-        fits: ['Sites where equipment data is not yet collected', 'Remote areas with limited connectivity', 'Projects that need a local data point before central monitoring'],
-        specs: [['Type', 'Engineered system'], ['Typical output', 'Configured local acquisition and documented interfaces'], BASIS] },
-
       /* ---------- Automation & Control Systems ---------- */
       { key: 'measurepoint', group: 'automation', kind: SYS, title: 'MeasurePoint', img: 'assets/svc-installation.jpg',
         summary: 'Measure process or environmental conditions such as temperature, pressure or flow.',
