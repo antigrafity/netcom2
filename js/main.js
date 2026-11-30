@@ -63,53 +63,243 @@
     });
   }
 
-  /* ---------- Products mega-menu (two-panel, hover-intent) ---------- */
-  document.querySelectorAll(".nav__item").forEach((item) => {
-    const dd = item.querySelector(".nav__dropdown");
-    if (!dd) return;
-    const tabs = Array.from(dd.querySelectorAll(".nav__cat-tab"));
-    const panels = Array.from(dd.querySelectorAll(".nav__panel"));
-    let closeTimer = null;
+  /* ---------- Solutions side panel ---------- */
+  (function () {
+    const trigger = document.querySelector(".nav__item > .nav__link");
+    const cats = Array.from(document.querySelectorAll(".nav__cat-tab")).map((t) => ({
+      key: t.dataset.cat,
+      href: t.getAttribute("href"),
+      title: (t.querySelector(".cat-title") || t).textContent.trim(),
+      desc: (t.querySelector(".cat-desc") || {}).textContent || ""
+    }));
+    if (!trigger || !cats.length) return;
+    const data = window.NC_RANGE || { items: [] };
+    const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const logo = document.querySelector(".nav__logo .logo--dark");
 
-    const activate = (cat) => {
-      tabs.forEach((t) => t.classList.toggle("is-active", t.dataset.cat === cat));
-      panels.forEach((p) => p.classList.toggle("is-active", p.dataset.cat === cat));
-    };
-    // pages can opt into "empty until a category is hovered" via data-empty-start
-    const emptyStart = item.hasAttribute("data-empty-start");
-    const clearActive = () => {
-      tabs.forEach((t) => t.classList.remove("is-active"));
-      panels.forEach((p) => p.classList.remove("is-active"));
-    };
-    const open = () => {
-      clearTimeout(closeTimer);
-      dd.classList.add("open");
-    };
-    const close = () => {
-      dd.classList.remove("open");
-      if (emptyStart) { clearActive(); }
-      else if (tabs[0]) { activate(tabs[0].dataset.cat); } // reset for next open
-    };
-    // start empty on this page so services only appear on category hover
-    if (emptyStart) clearActive();
+    const wrap = document.createElement("div");
+    wrap.className = "sdrawer";
+    wrap.setAttribute("aria-hidden", "true");
+    wrap.innerHTML =
+      '<div class="sdrawer__shade" data-close></div>' +
+      '<aside class="sdrawer__panel" role="dialog" aria-modal="true" aria-label="Solutions">' +
+        '<div class="sdrawer__head">' +
+          (logo ? '<img src="' + esc(logo.getAttribute("src")) + '" alt="" class="sdrawer__logo" />' : '<span></span>') +
+          '<button type="button" class="sdrawer__x" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg></button>' +
+        '</div>' +
+        '<div class="sdrawer__views">' +
+          '<div class="sdrawer__view sdrawer__view--root">' +
+            '<p class="sdrawer__eyebrow">Solutions</p>' +
+            '<ul class="sdrawer__list">' +
+              cats.map((c) => '<li><button type="button" class="sdrawer__row" data-open="' + esc(c.key) + '"><span><b>' + esc(c.title) + '</b><small>' + esc(c.desc) + '</small></span>' + chev + '</button></li>').join("") +
+              '<li><a class="sdrawer__row sdrawer__row--all" href="solutions.html"><span><b>All solutions</b></span>' + chev + '</a></li>' +
+            '</ul>' +
+            '<a class="sdrawer__card" href="contact.html"><span class="sdrawer__card-tag">Talk to us</span><span class="sdrawer__card-title">Not sure which solution fits?</span><span class="sdrawer__card-more">Discuss your requirements ' + chev + '</span></a>' +
+          '</div>' +
+          '<div class="sdrawer__view sdrawer__view--sub"></div>' +
+        '</div>' +
+      '</aside>';
+    document.body.appendChild(wrap);
+    const sub = wrap.querySelector(".sdrawer__view--sub");
+    const panel = wrap.querySelector(".sdrawer__panel");
 
-    // open immediately on enter; close with a short delay so the cursor can
-    // cross the gap from the trigger into the panel without it disappearing
-    item.addEventListener("mouseenter", open);
-    item.addEventListener("mouseleave", () => {
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(close, 220);
+    const showCat = (key) => {
+      const c = cats.filter((x) => x.key === key)[0];
+      if (!c) return;
+      const items = (data.items || []).filter((it) => it.group === key);
+      sub.innerHTML =
+        '<button type="button" class="sdrawer__back" data-back>' + back + 'All categories</button>' +
+        '<p class="sdrawer__eyebrow">' + esc(c.title) + '</p>' +
+        '<ul class="sdrawer__list">' +
+          items.map((it) => '<li><a class="sdrawer__row" href="item.html?key=' + encodeURIComponent(it.key) + '"><span><b>' + esc(it.title) + '</b><small>' + esc(it.summary) + '</small></span>' + chev + '</a></li>').join("") +
+          '<li><a class="sdrawer__row sdrawer__row--all" href="' + esc(c.href) + '"><span><b>View the whole category</b></span>' + chev + '</a></li>' +
+        '</ul>';
+      wrap.classList.add("is-sub");
+      const f = sub.querySelector("[data-back]");
+      if (f) f.focus();
+    };
+    let lastFocus = null;
+    const setOpen = (open) => {
+      wrap.classList.toggle("open", open);
+      wrap.setAttribute("aria-hidden", open ? "false" : "true");
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      document.documentElement.classList.toggle("sdrawer-lock", open);
+      if (open) {
+        lastFocus = document.activeElement;
+        wrap.classList.remove("is-sub");
+        setTimeout(() => { const f = panel.querySelector(".sdrawer__row"); if (f) f.focus(); }, 60);
+      } else if (lastFocus && lastFocus.focus) {
+        lastFocus.focus();
+      }
+    };
+
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const m = document.querySelector(".nav__menu.open");
+      if (m && toggle) toggle.click();
+      setOpen(true);
     });
-    // keep open while cursor is anywhere inside the panel
-    dd.addEventListener("mouseenter", open);
-
-    // switch category on hover (sticks — moving to the right panel to pick a
-    // product does not reset the submenu)
-    tabs.forEach((t) => {
-      t.addEventListener("mouseenter", () => activate(t.dataset.cat));
-      t.addEventListener("focus", () => { open(); activate(t.dataset.cat); });
+    wrap.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-close],[data-open],[data-back]");
+      if (!t) return;
+      if (t.hasAttribute("data-close")) setOpen(false);
+      else if (t.hasAttribute("data-open")) showCat(t.getAttribute("data-open"));
+      else { wrap.classList.remove("is-sub"); const f = panel.querySelector('[data-open]'); if (f) f.focus(); }
     });
-  });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && wrap.classList.contains("open")) setOpen(false);
+    });
+  })();
+
+  /* ---------- Home: sideways panels on laptop screens ---------- */
+  (function () {
+    if (!document.body.hasAttribute("data-hscroll")) return;
+    const mq = window.matchMedia("(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine)");
+    const html = document.documentElement;
+    const nodes = Array.from(document.body.children).filter((el) => el.matches("section, footer"));
+    if (nodes.length < 2) return;
+    let track = null, ctrl = null, panels = [], idx = 0, lock = false, acc = 0, accTimer = null;
+
+    const labelOf = (p, i) => {
+      const h = p.querySelector("h1, h2");
+      return h ? h.textContent.replace(/\s+/g, " ").trim() : "Section " + (i + 1);
+    };
+    const canScroll = (p, dir) => dir > 0 ? p.scrollTop + p.clientHeight < p.scrollHeight - 2 : p.scrollTop > 2;
+
+    const go = (i, instant) => {
+      i = Math.max(0, Math.min(panels.length - 1, i));
+      if (instant) track.classList.add("hs-instant");
+      idx = i;
+      track.style.transform = "translate3d(" + (-100 * i) + "vw,0,0)";
+      panels.forEach((p, k) => p.setAttribute("aria-hidden", k === i ? "false" : "true"));
+      ctrl.querySelectorAll(".hs-dot").forEach((d, k) => d.setAttribute("aria-current", k === i ? "true" : "false"));
+      ctrl.querySelector("[data-hs-prev]").disabled = i === 0;
+      ctrl.querySelector("[data-hs-next]").disabled = i === panels.length - 1;
+      ctrl.querySelector(".hs-count").textContent = String(i + 1).padStart(2, "0") + " / " + String(panels.length).padStart(2, "0");
+      if (instant) { void track.offsetWidth; track.classList.remove("hs-instant"); }
+      lock = true;
+      setTimeout(() => { lock = false; }, instant ? 0 : 850);
+    };
+
+    const onWheel = (e) => {
+      if (html.classList.contains("sdrawer-lock")) return;
+      const vertical = Math.abs(e.deltaY) >= Math.abs(e.deltaX);
+      const d = vertical ? e.deltaY : e.deltaX;
+      if (!d) return;
+      const dir = d > 0 ? 1 : -1;
+      if (vertical && canScroll(panels[idx], dir)) { acc = 0; return; }
+      e.preventDefault();
+      if (lock) return;
+      acc += d;
+      clearTimeout(accTimer);
+      accTimer = setTimeout(() => { acc = 0; }, 180);
+      if (Math.abs(acc) > 40) { acc = 0; go(idx + dir); }
+    };
+    const onKey = (e) => {
+      if (html.classList.contains("sdrawer-lock")) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const p = panels[idx];
+      let to = null;
+      if (e.key === "ArrowRight" || e.key === "PageDown") to = idx + 1;
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") to = idx - 1;
+      else if ((e.key === "ArrowDown" || e.key === " ") && !canScroll(p, 1)) to = idx + 1;
+      else if (e.key === "ArrowUp" && !canScroll(p, -1)) to = idx - 1;
+      else if (e.key === "Home") to = 0;
+      else if (e.key === "End") to = panels.length - 1;
+      if (to === null || lock) return;
+      e.preventDefault();
+      go(to);
+    };
+    const onHashLink = (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || !track) return;
+      const id = a.getAttribute("href").slice(1);
+      const t = id && document.getElementById(id);
+      const k = t ? panels.findIndex((p) => p.contains(t)) : -1;
+      if (k < 0) return;
+      e.preventDefault();
+      go(k);
+    };
+    const onFocus = (e) => {
+      if (!track || !track.contains(e.target)) return;
+      track.parentNode.scrollLeft = 0;
+      const k = panels.findIndex((p) => p.contains(e.target));
+      if (k >= 0 && k !== idx) go(k, true);
+    };
+    const setTop = () => {
+      const n = document.querySelector(".nav");
+      html.style.setProperty("--hs-top", (n ? n.offsetHeight : 0) + "px");
+    };
+
+    const build = () => {
+      if (track) return;
+      track = document.createElement("div");
+      track.className = "hs-track";
+      nodes[0].parentNode.insertBefore(track, nodes[0]);
+      panels = [];
+      nodes.forEach((n) => {
+        if (!panels.length || !n.hasAttribute("data-hs-join")) {
+          const p = document.createElement("div");
+          p.className = "hs-panel";
+          track.appendChild(p);
+          panels.push(p);
+        }
+        panels[panels.length - 1].appendChild(n);
+      });
+      ctrl = document.createElement("nav");
+      ctrl.className = "hs-ctrl";
+      ctrl.setAttribute("aria-label", "Page sections");
+      ctrl.innerHTML =
+        '<span class="hs-count"></span>' +
+        '<div class="hs-dots">' + panels.map((p, i) => '<button type="button" class="hs-dot" data-hs-go="' + i + '" aria-label="' + labelOf(p, i).replace(/"/g, "&quot;") + '"></button>').join("") + '</div>' +
+        '<div class="hs-arrows">' +
+          '<button type="button" data-hs-prev aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+          '<button type="button" data-hs-next aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '</div>';
+      document.body.appendChild(ctrl);
+      ctrl.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-hs-prev")) go(idx - 1);
+        else if (b.hasAttribute("data-hs-next")) go(idx + 1);
+        else go(+b.getAttribute("data-hs-go"));
+      });
+      html.classList.add("hs-on");
+      setTop();
+      window.scrollTo(0, 0);
+      window.addEventListener("wheel", onWheel, { passive: false });
+      document.addEventListener("keydown", onKey);
+      document.addEventListener("click", onHashLink);
+      document.addEventListener("focusin", onFocus);
+      window.addEventListener("resize", setTop);
+      const h = location.hash.slice(1);
+      const t = h && document.getElementById(h);
+      const k = t ? panels.findIndex((p) => p.contains(t)) : -1;
+      go(k > 0 ? k : 0, true);
+    };
+    const teardown = () => {
+      if (!track) return;
+      nodes.forEach((n) => track.parentNode.insertBefore(n, track));
+      track.remove();
+      ctrl.remove();
+      track = ctrl = null;
+      panels = [];
+      html.classList.remove("hs-on");
+      window.removeEventListener("wheel", onWheel);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onHashLink);
+      document.removeEventListener("focusin", onFocus);
+      window.removeEventListener("resize", setTop);
+    };
+    const sync = () => (mq.matches ? build() : teardown());
+    if (mq.addEventListener) mq.addEventListener("change", sync); else mq.addListener(sync);
+    sync();
+  })();
 
   /* ---------- Reveal on scroll ---------- */
   const revealEls = document.querySelectorAll(".reveal");
