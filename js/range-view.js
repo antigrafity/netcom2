@@ -113,6 +113,51 @@
     }).join('');
   }
 
+  /* ---- home explorer: categories on the left, offerings on the right ---- */
+  var xp = document.getElementById('rangeExplorer');
+  if (xp) {
+    var tabsHtml = R.groups.map(function (g, i) {
+      return '<button type="button" role="tab" class="xplor__tab" id="xt-' + g.key + '" aria-controls="xp-' + g.key + '"' +
+        ' aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' +
+        '<span class="xplor__code">' + txt(g.key.toUpperCase().slice(0, 4)) + '</span>' + txt(g.title) + '</button>';
+    }).join('');
+    var panesHtml = R.groups.map(function (g, i) {
+      var rows = inGroup(g.key);
+      return '<div class="xplor__pane" role="tabpanel" id="xp-' + g.key + '" aria-labelledby="xt-' + g.key + '"' + (i ? ' hidden' : '') + '>' +
+        '<p class="xplor__path"><i></i>SOLUTIONS // ' + txt(g.title.toUpperCase()) + '</p>' +
+        '<h3>' + txt(g.title) + '</h3><p class="xplor__note">' + txt(g.note) + '</p>' +
+        (g.output ? '<p class="xplor__out"><b>Typical output</b>' + txt(g.output) + '</p>' : '') +
+        '<ul class="xplor__items">' + rows.map(function (it) {
+          return '<li><a href="' + hrefFor(it) + '"><b>' + txt(it.title) + '</b><span>' + txt(it.summary) + '</span></a></li>';
+        }).join('') + '</ul>' +
+        '<div class="xplor__foot"><span class="xplor__count"><em>' + rows.length + '</em> offerings</span>' +
+        '<a class="btn btn--primary" href="solutions.html#g-' + g.key + '">View the whole category &rarr;</a></div></div>';
+    }).join('');
+    xp.innerHTML = '<div class="xplor__tabs" role="tablist" aria-label="Solution categories">' + tabsHtml + '</div>' +
+      '<div class="xplor__panes">' + panesHtml + '</div>';
+    var tabs = [].slice.call(xp.querySelectorAll('.xplor__tab'));
+    var pick = function (t, focus) {
+      tabs.forEach(function (b) {
+        var on = b === t;
+        b.setAttribute('aria-selected', on);
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { pick(b); });
+      b.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover)').matches) pick(b); });
+      b.addEventListener('keydown', function (e) {
+        var k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!k) return;
+        e.preventDefault();
+        e.stopPropagation();
+        pick(tabs[(i + k + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+
   /* ---- contact form: interest options ---- */
   var pick = document.getElementById('sv');
   if (pick && !pick.dataset.filled) {
