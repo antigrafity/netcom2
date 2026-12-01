@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/case-studies.html", "destination": "/about.html#approach", "permanent": true },
+    { "source": "/ecosystem.html", "destination": "/solutions.html", "permanent": true },
+    { "source": "/item.html", "destination": "/solutions.html", "permanent": true },
+    { "source": "/projects.html", "destination": "/industries.html", "permanent": true }
+  ]
+}
